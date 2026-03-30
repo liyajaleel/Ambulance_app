@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}RapidRescue - Fast & Reliable Ambulance Service{% endblock %}
+
+{% block content %}
+<section class="hero-section">
+    <div class="hero-content">
+        <h1 class="hero-title">Life-Saving Care at a <span class="highlight">Moment's Notice</span></h1>
+        <p class="hero-subtitle">RapidRescue provides state-of-the-art ambulance services with highly trained medical professionals ready to respond to your emergency 24/7.</p>
+        <div class="hero-buttons">
+            <a href="{{ url_for('book') }}" class="btn btn-primary btn-lg btn-glow">
+                <span class="btn-icon">🚑</span> Request an Ambulance Now
+            </a>
+            <a href="tel:911" class="btn btn-danger btn-lg btn-pulse">
+                <span class="btn-icon">📞</span> Emergency: Call 911
+            </a>
+        </div>
+        <div class="hero-stats">
+            <div class="stat"><span class="stat-num">24/7</span><span class="stat-label">Availability</span></div>
+            <div class="stat"><span class="stat-num">&lt; 10m</span><span class="stat-label">Response Time</span></div>
+            <div class="stat"><span class="stat-num">500+</span><span class="stat-label">Lives Saved</span></div>
+        </div>
+    </div>
+    <div class="hero-image-wrapper">
+        <div class="hero-image">
+            <div class="status-badge pulse">
+                <span class="dot"></span> Available 24/7
+            </div>
+            <div class="ambulance-graphic">
+                <div class="graphic-icon">🚑</div>
+                <div class="speed-lines"></div>
+                <div class="speed-lines"></div>
+                <div class="speed-lines"></div>
+            </div>
+            <div class="circle-decoration"></div>
+        </div>
+    </div>
+</section>
+
+<section class="features-section">
+    <div class="section-header">
+        <h2>Our Specialized Services</h2>
+        <p>Comprehensive emergency transport solutions tailored to specific medical needs.</p>
+    </div>
+    <div class="features-grid">
+        <div class="feature-card">
+            <div class="feature-icon icon-blue">🏥</div>
+            <h3>Basic Life Support (BLS)</h3>
+            <p>Equipped with essential medical equipment for stable patients requiring monitoring during transport to specialized facilities.</p>
+        </div>
+        <div class="feature-card popular">
+            <div class="feature-badge">Most Requested</div>
+            <div class="feature-icon icon-red">❤️‍🩹</div>
+            <h3>Advanced Life Support (ALS)</h3>
+            <p>Outfitted with advanced equipment and staffed by paramedics for critical care, cardiac monitoring, and severe trauma.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon icon-teal">👶</div>
+            <h3>Neonatal Transport</h3>
+            <p>Specialized incubators and specialized neonatal care teams for the safe, climate-controlled transport of premature infants.</p>
+        </div>
+    </div>
+</section>
+
+<section class="cta-section">
+    <div class="cta-banner">
+        <h2>Don't wait in an emergency.</h2>
+        <p>Our dispatch team is standing by to assist you.</p>
+        <a href="{{ url_for('book') }}" class="btn btn-white btn-lg">Book Service Now</a>
+    </div>
+</section>
+{% endblock %}

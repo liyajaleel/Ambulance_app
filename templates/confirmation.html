@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block title %}Booking Confirmed - RapidRescue{% endblock %}
+
+{% block content %}
+<div class="confirmation-wrapper">
+    <div class="glass-card confirmation-card">
+        <div class="success-animation">
+            <div class="success-icon-bg"></div>
+            <svg class="success-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </svg>
+        </div>
+        
+        <h2>Request Successfully Received</h2>
+        <div class="status-indicator">
+            <span class="status-dot pulsing"></span>
+            <span class="status-text">Status: <strong>Pending Dispatch</strong></span>
+        </div>
+        
+        <p class="confirmation-message">
+            Your ambulance request has been registered in our system. Our dispatch team is reviewing it immediately.
+        </p>
+        
+        <div class="next-steps-box">
+            <h4>What happens next?</h4>
+            <ol class="next-steps-list">
+                <li>Keep your phone line open. Dispatch will call you shortly.</li>
+                <li>Gather any necessary patient medical records or IDs.</li>
+                <li>Ensure the path to the patient is clear for paramedics.</li>
+            </ol>
+        </div>
+        
+        <div class="confirmation-actions flex-center">
+            {% if booking_id and booking_id != '0' and booking_id != 0 %}
+            <a href="{{ url_for('tracking', booking_id=booking_id) }}" class="btn btn-primary" style="background-color: #ff9800; border-color: #f57c00; color: white;">Track Ambulance</a>
+            {% endif %}
+            <a href="{{ url_for('index') }}" class="btn btn-outline">Return to Home</a>
+            <a href="{{ url_for('book') }}" class="btn btn-primary">Book Another</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+
+{% block title %}Book an Ambulance - RapidRescue{% endblock %}
+
+{% block content %}
+<div class="booking-page-container">
+    <div class="booking-sidebar">
+        <div class="sidebar-card">
+            <div class="sidebar-icon">🚨</div>
+            <h3>Is this a critical emergency?</h3>
+            <p>If the patient is unconscious, not breathing normally, or bleeding severely, <strong>do not use this form</strong>.</p>
+            <a href="tel:911" class="btn btn-danger btn-block btn-pulse">Call 911 Immediately</a>
+        </div>
+        
+        <div class="sidebar-card info-card">
+            <div class="sidebar-icon">ℹ️</div>
+            <h3>What to expect</h3>
+            <ul class="info-list">
+                <li>Submit your request details</li>
+                <li>Dispatch validates your request immediately</li>
+                <li>You receive a confirmation call</li>
+                <li>Ambulance tracks to your location</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="booking-main">
+        <div class="glass-card booking-form-wrapper">
+            <div class="booking-header">
+                <h2>Request Ambulance Service</h2>
+                <p>Please fill out the details accurately to ensure prompt service.</p>
+            </div>
+
+            <form method="POST" action="{{ url_for('book') }}" class="booking-form" id="bookingForm">
+                <div class="form-section">
+                    <h4 class="section-title">Patient Information</h4>
+                    <div class="form-row">
+                        <div class="form-group half">
+                            <label for="patient_name">Patient Name <span class="required">*</span></label>
+                            <input type="text" id="patient_name" name="patient_name" required placeholder="Full name">
+                        </div>
+                        <div class="form-group half">
+                            <label for="phone_number">Contact Number <span class="required">*</span></label>
+                            <input type="tel" id="phone_number" name="phone_number" required placeholder="(555) 000-0000">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h4 class="section-title">Transport Details</h4>
+                    <div class="form-group">
+                        <label for="pickup_location">Pickup Location <span class="required">*</span></label>
+                        <div class="input-with-icon">
+                            <span class="input-icon">📍</span>
+                            <input type="text" id="pickup_location" name="pickup_location" required placeholder="Complete address or landmark">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="destination">Destination Hospital/Clinic <span class="required">*</span></label>
+                        <div class="input-with-icon">
+                            <span class="input-icon">🏥</span>
+                            <input type="text" id="destination" name="destination" required placeholder="Hospital name or address">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h4 class="section-title">Medical Needs</h4>
+                    <div class="form-row">
+                        <div class="form-group half">
+                            <label for="emergency_type">Nature of Emergency <span class="required">*</span></label>
+                            <select id="emergency_type" name="emergency_type" required class="custom-select">
+                                <option value="" disabled selected>Select emergency type...</option>
+                                <option value="Cardiac">Cardiac Event / Heart Attack</option>
+                                <option value="Trauma">Trauma / Accident</option>
+                                <option value="Respiratory">Breathing Difficulty</option>
+                                <option value="Pregnancy">Pregnancy / Labor</option>
+                                <option value="Transfer">Hospital Transfer (Non-emergency)</option>
+                                <option value="Other">Other Medical Issue</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group half">
+                            <label for="ambulance_type">Required Ambulance Type <span class="required">*</span></label>
+                            <select id="ambulance_type" name="ambulance_type" required class="custom-select">
+                                <option value="" disabled selected>Select ambulance type...</option>
+                                <option value="BLS">Basic Life Support (BLS)</option>
+                                <option value="ALS">Advanced Life Support (ALS)</option>
+                                <option value="Neonatal">Neonatal Transport</option>
+                                <option value="Unsure">Unsure - Please Assess</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary btn-lg btn-block btn-book-submit">
+                        Submit Booking Request <span class="arrow">→</span>
+                    </button>
+                    <p class="form-disclaimer">By submitting, you agree to our emergency service terms and conditions.</p>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

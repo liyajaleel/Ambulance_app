@@ -1,0 +1,359 @@
+{% extends 'base.html' %}
+
+{% block title %}Driver Dashboard - RapidRescue{% endblock %}
+
+{% block content %}
+
+<!-- Emergency Notification Banner -->
+<div id="notification-banner" class="notification-banner" style="display:none;">
+    <div class="notification-inner">
+        <span class="notif-icon">🚨</span>
+        <span id="notification-text">New Emergency Request!</span>
+        <button class="notif-dismiss" onclick="dismissNotification()">&times;</button>
+    </div>
+</div>
+
+<div class="admin-dashboard">
+
+    <!-- ── Header ── -->
+    <div class="admin-header">
+        <div class="header-title">
+            <h2>🚑 Driver Dashboard</h2>
+            <p>Welcome, <strong>{{ current_user.username }}</strong></p>
+        </div>
+        <div class="stats-container">
+            {% if availability == 'available' %}
+            <div class="stat-card alert-stat">
+                <div class="stat-icon pulse">🚨</div>
+                <div class="stat-info">
+                    <span class="stat-value" id="pending-count">{{ pending|length }}</span>
+                    <span class="stat-label">Pending Requests</span>
+                </div>
+            </div>
+            {% endif %}
+            {% if my_booking %}
+            <div class="stat-card" style="border-color:var(--primary);background:rgba(0,82,204,0.04);">
+                <div class="stat-icon">🔄</div>
+                <div class="stat-info">
+                    <span class="stat-value">1</span>
+                    <span class="stat-label">Active Trip</span>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- ── Availability Status Banner ── -->
+    <div class="avail-banner avail-{{ availability }}">
+        <div class="avail-banner-inner">
+            <div class="avail-left">
+                <span class="avail-dot-lg">
+                    {% if availability == 'available' %}🟢
+                    {% elif availability == 'busy' %}🔴
+                    {% else %}⚫
+                    {% endif %}
+                </span>
+                <div class="avail-text">
+                    <strong class="avail-title">
+                        {% if availability == 'available' %}Online — Available
+                        {% elif availability == 'busy' %}On a Trip — Busy
+                        {% else %}Offline
+                        {% endif %}
+                    </strong>
+                    <p class="avail-subtitle">
+                        {% if availability == 'available' %}
+                            You can see and accept incoming emergency requests.
+                        {% elif availability == 'busy' %}
+                            You are currently handling an emergency. Complete it to free up.
+                        {% else %}
+                            You are offline. No requests will be shown until you go online.
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+            <div class="avail-right">
+                {% if availability != 'busy' %}
+                <form method="POST" action="{{ url_for('toggle_availability') }}">
+                    <button type="submit" class="btn avail-toggle-btn avail-toggle-{{ availability }}">
+                        {% if availability == 'available' %}⚫ Go Offline
+                        {% else %}🟢 Go Online
+                        {% endif %}
+                    </button>
+                </form>
+                {% else %}
+                <span class="avail-busy-note">Auto-resets when trip completes</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- ── My Active Assignment ── -->
+    {% if my_booking %}
+    <div class="glass-card active-trip-card">
+        <div class="active-trip-header">
+            <h3>📋 My Active Assignment</h3>
+            <span class="ref-id">#{{ '%04d' % my_booking.id }}</span>
+        </div>
+        <div class="active-trip-details">
+            <div class="trip-info-block">
+                <div class="info-label">Patient</div>
+                <div class="info-value">{{ my_booking.patient_name }}</div>
+                <div class="info-sub"><a href="tel:{{ my_booking.phone_number }}">{{ my_booking.phone_number }}</a></div>
+            </div>
+            <div class="trip-info-block">
+                <div class="info-label">Pickup Location</div>
+                <div class="info-value">{{ my_booking.pickup_location }}</div>
+            </div>
+            <div class="trip-info-block">
+                <div class="info-label">Destination</div>
+                <div class="info-value">{{ my_booking.destination }}</div>
+            </div>
+            <div class="trip-info-block">
+                <div class="info-label">Emergency</div>
+                <span class="badge badge-emergency">{{ my_booking.emergency_type }}</span>
+                <span class="badge badge-ambulance" style="margin-top:6px;">{{ my_booking.ambulance_type }}</span>
+            </div>
+            <div class="trip-info-block">
+                <div class="info-label">Status</div>
+                <span class="status-pill status-{{ my_booking.status|lower|replace(' ', '-') }}">
+                    {% if my_booking.status == 'Accepted' %}🟡
+                    {% elif my_booking.status == 'On the way' %}🚑
+                    {% endif %}
+                    {{ my_booking.status }}
+                </span>
+            </div>
+        </div>
+        <div class="active-trip-actions">
+            {% if my_booking.status == 'Accepted' %}
+            <form method="POST" action="{{ url_for('start_trip', booking_id=my_booking.id) }}">
+                <button type="submit" class="btn btn-primary btn-lg">
+                    🚀 Start Trip — Activate Live Tracking
+                </button>
+            </form>
+            {% elif my_booking.status == 'On the way' %}
+            <a href="{{ url_for('tracking', booking_id=my_booking.id) }}" class="btn btn-primary btn-lg">
+                📍 View Live Tracking
+            </a>
+            <form method="POST" action="{{ url_for('complete_trip', booking_id=my_booking.id) }}" style="display:inline;">
+                <button type="submit" class="btn btn-outline">✅ Mark as Completed</button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- ── Pending Requests Table (only shown when available) ── -->
+    {% if availability == 'available' %}
+    <div class="glass-card table-wrapper">
+        <div class="table-top-bar">
+            <h3>Incoming Emergency Requests</h3>
+            <span class="live-badge">
+                <span class="status-dot pulsing" style="background:var(--danger);"></span>
+                <span id="last-updated">Live</span>
+            </span>
+        </div>
+        <table class="dashboard-table">
+            <thead>
+                <tr>
+                    <th>Ref &amp; Time</th>
+                    <th>Patient</th>
+                    <th>Route</th>
+                    <th>Emergency</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="pending-table-body">
+                {% for booking in pending %}
+                <tr class="status-row-pending" id="row-{{ booking.id }}">
+                    <td>
+                        <div class="ref-id">#{{ '%04d' % booking.id }}</div>
+                        <div class="date-time"><span>🕒</span> {{ booking.created_at[:16] }}</div>
+                    </td>
+                    <td>
+                        <div class="patient-name">{{ booking.patient_name }}</div>
+                        <div class="patient-phone">
+                            <a href="tel:{{ booking.phone_number }}">{{ booking.phone_number }}</a>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="location-timeline">
+                            <div class="timeline-item start">
+                                <span class="dot"></span>
+                                <span class="loc-text" title="{{ booking.pickup_location }}">
+                                    {{ booking.pickup_location|truncate(28) }}
+                                </span>
+                            </div>
+                            <div class="timeline-line"></div>
+                            <div class="timeline-item end">
+                                <span class="dot"></span>
+                                <span class="loc-text" title="{{ booking.destination }}">
+                                    {{ booking.destination|truncate(28) }}
+                                </span>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="badges-col">
+                            <span class="badge badge-emergency">{{ booking.emergency_type }}</span>
+                            <span class="badge badge-ambulance">{{ booking.ambulance_type }}</span>
+                        </div>
+                    </td>
+                    <td>
+                        {% if not my_booking %}
+                        <form method="POST" action="{{ url_for('accept_booking', booking_id=booking.id) }}">
+                            <button type="submit" class="btn btn-danger accept-btn">
+                                ⚡ Accept Request
+                            </button>
+                        </form>
+                        {% else %}
+                        <span class="muted-note">Complete active trip first</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr id="empty-row">
+                    <td colspan="5" class="empty-state">
+                        <div class="empty-content">
+                            <div class="empty-icon">✅</div>
+                            <h3>No Pending Requests</h3>
+                            <p>All clear! No emergency requests waiting for dispatch.</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% elif availability == 'offline' %}
+    <!-- ── Offline State ── -->
+    <div class="glass-card offline-card">
+        <div class="offline-content">
+            <div class="offline-icon">⚫</div>
+            <h3>You are Offline</h3>
+            <p>Emergency requests are hidden while you are offline.<br>
+               Click <strong>"Go Online"</strong> above to start receiving requests.</p>
+        </div>
+    </div>
+
+    {% elif availability == 'busy' and not my_booking %}
+    <!-- Edge case: busy but no active booking found -->
+    <div class="glass-card offline-card">
+        <div class="offline-content">
+            <div class="offline-icon">🔴</div>
+            <h3>Status: Busy</h3>
+            <p>You appear to be marked busy but no active trip was found. Contact admin if this persists.</p>
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+
+<script>
+(function () {
+    const isAvailable = {{ 'true' if availability == 'available' else 'false' }};
+
+    // Only run polling logic if the driver is available
+    if (!isAvailable) return;
+
+    let knownIds      = new Set([{% for b in pending %}{{ b.id }},{% endfor %}]);
+    let hasActiveTrip = {{ 'true' if my_booking else 'false' }};
+    let notifTimer    = null;
+
+    window.dismissNotification = function () {
+        document.getElementById('notification-banner').style.display = 'none';
+        if (notifTimer) clearTimeout(notifTimer);
+    };
+
+    function showNotification(msg) {
+        document.getElementById('notification-text').textContent = msg;
+        document.getElementById('notification-banner').style.display = 'flex';
+        if (notifTimer) clearTimeout(notifTimer);
+        notifTimer = setTimeout(window.dismissNotification, 8000);
+    }
+
+    function makeRow(b, isNew) {
+        const tr = document.createElement('tr');
+        tr.id        = 'row-' + b.id;
+        tr.className = 'status-row-pending' + (isNew ? ' new-request-row' : '');
+
+        const actionCell = hasActiveTrip
+            ? '<span class="muted-note">Complete active trip first</span>'
+            : `<form method="POST" action="/driver/accept/${b.id}">
+                 <button type="submit" class="btn btn-danger accept-btn">⚡ Accept Request</button>
+               </form>`;
+
+        tr.innerHTML = `
+            <td>
+                <div class="ref-id">#${String(b.id).padStart(4, '0')}</div>
+                <div class="date-time"><span>🕒</span> ${b.created_at.substring(0, 16)}</div>
+            </td>
+            <td><div class="patient-name">${b.patient_name}</div></td>
+            <td><div style="font-weight:600;color:var(--gray-800);">📍 ${b.pickup_location}</div></td>
+            <td><span class="badge badge-emergency">${b.emergency_type}</span></td>
+            <td>${actionCell}</td>`;
+        return tr;
+    }
+
+    function refresh() {
+        fetch('/api/pending_bookings')
+            .then(r => r.json())
+            .then(data => {
+                if (data.error) return;
+
+                // If server says driver is no longer available, reload page
+                if (data.availability && data.availability !== 'available') {
+                    location.reload();
+                    return;
+                }
+
+                const newOnes = data.bookings.filter(b => !knownIds.has(b.id));
+                if (newOnes.length > 0) {
+                    showNotification(
+                        `🚨 ${newOnes.length} New Emergency Request${newOnes.length > 1 ? 's' : ''}!`
+                    );
+                }
+
+                const tbody      = document.getElementById('pending-table-body');
+                if (!tbody) return;
+                const currentIds = new Set(data.bookings.map(b => b.id));
+
+                newOnes.forEach(b => {
+                    const empty = document.getElementById('empty-row');
+                    if (empty) empty.remove();
+                    tbody.prepend(makeRow(b, true));
+                    knownIds.add(b.id);
+                });
+
+                knownIds.forEach(id => {
+                    if (!currentIds.has(id)) {
+                        const row = document.getElementById('row-' + id);
+                        if (row) row.remove();
+                        knownIds.delete(id);
+                    }
+                });
+
+                if (data.bookings.length === 0 && !document.getElementById('empty-row')) {
+                    const tr = document.createElement('tr');
+                    tr.id = 'empty-row';
+                    tr.innerHTML = `<td colspan="5" class="empty-state">
+                        <div class="empty-content">
+                            <div class="empty-icon">✅</div>
+                            <h3>No Pending Requests</h3>
+                            <p>All clear! No emergency requests waiting.</p>
+                        </div></td>`;
+                    tbody.appendChild(tr);
+                }
+
+                const countEl = document.getElementById('pending-count');
+                if (countEl) countEl.textContent = data.count;
+                const updEl = document.getElementById('last-updated');
+                if (updEl) updEl.textContent = 'Updated ' + new Date().toLocaleTimeString();
+            })
+            .catch(() => {/* silent fail */});
+    }
+
+    setInterval(refresh, 5000);
+})();
+</script>
+{% endblock %}

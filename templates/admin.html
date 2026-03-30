@@ -1,0 +1,182 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard - RapidRescue{% endblock %}
+
+{% block content %}
+<div class="admin-dashboard">
+    <div class="admin-header">
+        <div class="header-title">
+            <h2>Dispatch Monitor</h2>
+            <p>System overview — all bookings and driver fleet status</p>
+        </div>
+        <div class="stats-container">
+            <div class="stat-card">
+                <div class="stat-icon">📥</div>
+                <div class="stat-info">
+                    <span class="stat-value">{{ bookings|length }}</span>
+                    <span class="stat-label">Total Requests</span>
+                </div>
+            </div>
+            {% set pending_count = bookings|selectattr("status", "equalto", "Pending")|list|length %}
+            <div class="stat-card alert-stat">
+                <div class="stat-icon pulse">⚠️</div>
+                <div class="stat-info">
+                    <span class="stat-value">{{ pending_count }}</span>
+                    <span class="stat-label">Awaiting Driver</span>
+                </div>
+            </div>
+            {% set active_count = bookings|selectattr("status", "equalto", "On the way")|list|length %}
+            <div class="stat-card" style="border-color:var(--primary);background:rgba(0,82,204,0.04);">
+                <div class="stat-icon">🚑</div>
+                <div class="stat-info">
+                    <span class="stat-value">{{ active_count }}</span>
+                    <span class="stat-label">On the Way</span>
+                </div>
+            </div>
+            <div class="stat-card" style="border-color:var(--success);background:rgba(54,179,126,0.04);">
+                <div class="stat-icon">🧑‍✈️</div>
+                <div class="stat-info">
+                    <span class="stat-value">{{ drivers|length }}</span>
+                    <span class="stat-label">Drivers</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Driver Fleet Status ── -->
+    {% if drivers %}
+    <div class="glass-card" style="margin-bottom:32px;padding:32px 40px;">
+        <h3 style="margin-bottom:20px;color:var(--gray-900);">Driver Fleet Status</h3>
+        <div class="driver-fleet-grid">
+            {% for driver in drivers %}
+            <div class="driver-fleet-card driver-fleet-{{ driver.availability_status }}">
+                <div class="fleet-driver-icon">🧑‍✈️</div>
+                <div class="fleet-driver-info">
+                    <div class="fleet-driver-name">{{ driver.username }}</div>
+                    <div class="fleet-driver-status">
+                        {% if driver.availability_status == 'available' %}
+                            <span class="avail-chip avail-chip-available">🟢 Available</span>
+                        {% elif driver.availability_status == 'busy' %}
+                            <span class="avail-chip avail-chip-busy">🔴 Busy</span>
+                        {% else %}
+                            <span class="avail-chip avail-chip-offline">⚫ Offline</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- ── Bookings Table ── -->
+    <div class="glass-card table-wrapper">
+        <div style="padding:0 4px 20px;">
+            <h3>All Bookings</h3>
+        </div>
+        <table class="dashboard-table">
+            <thead>
+                <tr>
+                    <th>Ref ID &amp; Time</th>
+                    <th>Patient Details</th>
+                    <th>Route</th>
+                    <th>Emergency Info</th>
+                    <th>Assigned Driver</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for booking in bookings %}
+                <tr class="status-row-{{ booking.status|lower|replace(' ', '-') }}">
+                    <td>
+                        <div class="ref-id">#{{ '%04d' % booking.id }}</div>
+                        <div class="date-time">
+                            <span class="date-icon">🕒</span> {{ booking.created_at[:16] }}
+                        </div>
+                    </td>
+                    <td>
+                        <div class="patient-name">{{ booking.patient_name }}</div>
+                        <div class="patient-phone">
+                            <a href="tel:{{ booking.phone_number }}">{{ booking.phone_number }}</a>
+                        </div>
+                    </td>
+                    <td class="route-cell">
+                        <div class="location-timeline">
+                            <div class="timeline-item start">
+                                <span class="dot"></span>
+                                <span class="loc-text" title="{{ booking.pickup_location }}">
+                                    {{ booking.pickup_location|truncate(30) }}
+                                </span>
+                            </div>
+                            <div class="timeline-line"></div>
+                            <div class="timeline-item end">
+                                <span class="dot"></span>
+                                <span class="loc-text" title="{{ booking.destination }}">
+                                    {{ booking.destination|truncate(30) }}
+                                </span>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="badges-col">
+                            <span class="badge badge-emergency">{{ booking.emergency_type }}</span>
+                            <span class="badge badge-ambulance">{{ booking.ambulance_type }}</span>
+                        </div>
+                    </td>
+                    <td>
+                        {% if booking.driver_name %}
+                        <div class="driver-chip">
+                            <span>🧑‍✈️</span>
+                            <span class="driver-name">{{ booking.driver_name }}</span>
+                        </div>
+                        {% if booking.driver_availability %}
+                        <div style="margin-top:6px;">
+                            {% if booking.driver_availability == 'available' %}
+                                <span class="avail-chip avail-chip-available" style="font-size:0.75rem;">🟢 Available</span>
+                            {% elif booking.driver_availability == 'busy' %}
+                                <span class="avail-chip avail-chip-busy" style="font-size:0.75rem;">🔴 Busy</span>
+                            {% else %}
+                                <span class="avail-chip avail-chip-offline" style="font-size:0.75rem;">⚫ Offline</span>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                        {% else %}
+                        <span class="muted-note">Unassigned</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="status-action-cell">
+                            <span class="status-pill status-{{ booking.status|lower|replace(' ', '-') }}">
+                                {% if booking.status == 'Pending' %}⏳
+                                {% elif booking.status == 'Accepted' %}🟡
+                                {% elif booking.status == 'On the way' %}🚑
+                                {% else %}✅
+                                {% endif %}
+                                {{ booking.status }}
+                            </span>
+                            {% if booking.status in ['On the way', 'Accepted'] %}
+                            <a href="{{ url_for('tracking', booking_id=booking.id) }}"
+                               class="btn btn-outline"
+                               style="font-size:0.8rem;padding:6px 12px;margin-top:8px;display:inline-flex;">
+                                📍 Track
+                            </a>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="empty-state">
+                        <div class="empty-content">
+                            <div class="empty-icon">📭</div>
+                            <h3>No Active Requests</h3>
+                            <p>There are currently no ambulance booking requests in the system.</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

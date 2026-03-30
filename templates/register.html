@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Register - RapidRescue{% endblock %}
+
+{% block content %}
+<div class="form-container" style="max-width:440px;margin:3rem auto 3rem;background:white;padding:2.5rem;border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,0.1);">
+    <h2 style="text-align:center;margin-bottom:2rem;color:var(--primary-dark);">Create Account</h2>
+    <form method="POST" action="{{ url_for('register') }}">
+        <div class="form-group">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" required>
+        </div>
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required>
+        </div>
+        <div class="form-group">
+            <label for="driver_code" style="color:var(--gray-700);">
+                Driver Registration Code
+                <span style="font-size:0.8rem;font-weight:400;color:var(--gray-500);"> (optional — leave blank for patient account)</span>
+            </label>
+            <input type="text" id="driver_code" name="driver_code"
+                   placeholder="Enter code if registering as a driver">
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" style="margin-top:8px;">Register</button>
+    </form>
+    <p style="text-align:center;margin-top:1.5rem;">
+        Already have an account? <a href="{{ url_for('login') }}">Login here</a>.
+    </p>
+    <p style="text-align:center;font-size:0.8rem;color:var(--gray-500);margin-top:8px;">
+        Default driver: <code>driver1</code> / <code>driver_password</code>
+    </p>
+</div>
+{% endblock %}
